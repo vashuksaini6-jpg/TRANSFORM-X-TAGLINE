@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymSite Offer Architect</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#7c3aed;--p2:#a855f7;--acc:#ff3b3b;--neon:#00ff88;--bg1:#020010}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--bg1);font-family:'Inter',system-ui,sans-serif;color:#fff;overflow-x:hidden;-webkit-user-select:none;-moz-user-select:none;user-select:none}
+#space{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#0d0030,#020010 60%)}
+#stars,#stars2,#stars3{position:absolute;inset:0}
+.nebula{position:absolute;border-radius:50%;filter:blur(80px);opacity:.08;pointer-events:none}
+.nebula-1{width:500px;height:500px;background:var(--p);top:-10%;left:-10%;animation:nebD 20s ease-in-out infinite alternate}
+.nebula-2{width:400px;height:400px;background:#3b82f6;bottom:-5%;right:-5%;animation:nebD 25s ease-in-out infinite alternate-reverse}
+@keyframes nebD{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,-30px) scale(1.15)}}
+.ss{position:absolute;width:80px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.7),transparent);opacity:0;animation:shoot 4s ease-in infinite}
+.ss:nth-child(2){animation-delay:3s;animation-duration:3.5s}
+.ss:nth-child(3){animation-delay:6s;animation-duration:5s}
+@keyframes shoot{0%{opacity:0;transform:translateX(0) translateY(0) rotate(-35deg)}5%{opacity:1}30%{opacity:0;transform:translateX(-300px) translateY(180px) rotate(-35deg)}100%{opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 14px #7c3aed33}50%{box-shadow:0 0 28px #7c3aed66}}
+@keyframes dotP{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes sheen{0%{left:-100%}100%{left:200%}}
+@keyframes urgPulse{0%,100%{background:rgba(255,59,59,.06)}50%{background:rgba(255,59,59,.12)}}
+@keyframes borderGlow{0%,100%{border-color:rgba(124,58,237,.2)}50%{border-color:rgba(124,58,237,.5)}}
+@keyframes waitPulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes progressBar{0%{width:10%}50%{width:60%}100%{width:85%}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes typeIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+
+.wrap{max-width:540px;margin:0 auto;padding:20px 16px 40px;position:relative;z-index:1}
+.hdr{text-align:center;padding:30px 0 6px;animation:fadeUp .6s ease}
+.hdr-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:6px 14px;border-radius:20px;font-size:10.5px;color:rgba(255,255,255,.45);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+.hdr h1{font-size:28px;font-weight:900;line-height:1.2;letter-spacing:-.5px;background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.hdr p{color:rgba(255,255,255,.4);font-size:13px;line-height:1.5}
+.sp-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;padding:8px 16px;background:rgba(0,255,136,.04);border:1px solid rgba(0,255,136,.1);border-radius:10px}
+.sp-bar .sp-dot{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 6px var(--neon)}
+.sp-bar span{font-size:11.5px;color:rgba(255,255,255,.5)}
+.sp-bar strong{color:var(--neon)}
+.testi{margin-top:16px}
+.testi-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.testi-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.testi-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.testi-name{font-size:12.5px;font-weight:700;color:#fff}
+.testi-gym{font-size:10.5px;color:rgba(255,255,255,.35)}
+.testi-stars{color:#fbbf24;font-size:11px;letter-spacing:1px;margin-left:auto}
+.testi-txt{font-size:12px;color:rgba(255,255,255,.55);line-height:1.55;font-style:italic}
+.testi-result{display:inline-block;margin-top:6px;background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.12);padding:3px 10px;border-radius:6px;font-size:10px;color:var(--neon);font-weight:700;font-style:normal}
+
+/* OWNER TAB */
+#ownerTab{position:fixed;top:16px;right:16px;z-index:9999;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;font-size:14px}
+#ownerTab:hover{background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.3);transform:scale(1.05)}
+.owner-notif{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:var(--acc);font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg1);animation:waitPulse 1.5s ease infinite}
+
+#ownerOverlay{position:fixed;inset:0;z-index:99999;background:rgba(2,0,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}
+#ownerOverlay.open{display:flex}
+.owner-modal{background:rgba(10,6,30,.95);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px 24px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;position:relative;animation:fadeUp .4s ease}
+.owner-modal::-webkit-scrollbar{width:3px}
+.owner-modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:4px}
+.om-close{position:absolute;top:10px;right:14px;background:none;border:none;color:rgba(255,255,255,.3);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:6px;transition:all .2s}
+.om-close:hover{color:#fff;background:rgba(255,255,255,.08)}
+.om-title{font-size:18px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.om-sub{font-size:12px;color:rgba(255,255,255,.35);margin-bottom:18px}
+.login-wrap{text-align:center;padding:16px 0}
+.login-err{color:var(--acc);font-size:11.5px;margin-bottom:10px;display:none;font-weight:600}
+.login-err.on{display:block}
+.btn-login{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--p),#3b82f6);color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;margin-top:4px}
+.btn-login:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+.admin-stat{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:12px 10px;text-align:center}
+.admin-stat .as-num{font-size:22px;font-weight:900;color:var(--neon)}
+.admin-stat .as-label{font-size:9px;color:rgba(255,255,255,.35);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.admin-stat.pend .as-num{color:#fbbf24}
+.admin-stat.den .as-num{color:var(--acc)}
+.admin-section-t{font-size:12px;font-weight:700;color:var(--p2);letter-spacing:.8px;text-transform:uppercase;margin:16px 0 10px;display:flex;align-items:center;gap:6px}
+.admin-empty{text-align:center;padding:20px;color:rgba(255,255,255,.2);font-size:12px}
+.pend-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 16px;margin-bottom:10px;animation:fadeUp .3s ease}
+.pend-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pend-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p),#3b82f6);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;flex-shrink:0}
+.pend-info{flex:1;min-width:0}
+.pend-name{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pend-detail{font-size:10.5px;color:rgba(255,255,255,.35);margin-top:1px}
+.pend-status{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;flex-shrink:0}
+.pend-status.waiting{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);color:#fbbf24}
+.pend-status.granted{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.15);color:var(--neon)}
+.pend-status.denied{background:rgba(255,59,59,.08);border:1px solid rgba(255,59,59,.15);color:var(--acc)}
+.pend-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.pend-meta-item{background:rgba(0,0,0,.2);border-radius:6px;padding:6px 8px}
+.pm-label{font-size:8.5px;color:rgba(255,255,255,.25);font-weight:700;text-transform:uppercase}
+.pm-val{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;margin-top:1px}
+.pend-time{font-size:10px;color:rgba(255,255,255,.2);margin-bottom:10px}
+.pend-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-grant{padding:10px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--neon),#10b981);color:#000;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn-grant:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 4px 15px rgba(0,255,136,.25)}
+.btn-deny{padding:10px;border:1.5px solid rgba(255,59,59,.3);border-radius:8px;background:rgba(255,59,59,.06);color:var(--acc);font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn-deny:hover{background:rgba(255,59,59,.15);border-color:rgba(255,59,59,.5);transform:translateY(-1px)}
+.btn-done{padding:10px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:default;font-family:inherit;grid-column:1/-1;text-align:center}
+.btn-done.g{background:rgba(0,255,136,.08);color:var(--neon);border:1px solid rgba(0,255,136,.15)}
+.btn-done.d{background:rgba(255,59,59,.06);color:var(--acc);border:1px solid rgba(255,59,59,.15)}
+
+.card{background:rgba(10,6,30,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:28px 24px;margin-top:16px;position:relative;overflow:hidden;transition:transform .3s}
+.card::after{content:'';position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);pointer-events:none}
+.card:hover{transform:translateY(-2px)}
+.card-t{font-size:15px;font-weight:800;margin-bottom:18px;color:#fff;display:flex;align-items:center;gap:8px}
+label{display:block;color:rgba(255,255,255,.5);font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.inp{width:100%;padding:12px 14px;border:1.5px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.04);color:#fff;font-size:13.5px;font-family:inherit;outline:none;transition:all .3s;margin-bottom:14px;-webkit-appearance:none}
+.inp:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,58,237,.2);background:rgba(255,255,255,.06)}
+.inp::placeholder{color:rgba(255,255,255,.2)}
+select.inp{cursor:pointer}
+select.inp option{background:#1a1040;color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fw-sel{display:grid;gap:8px;margin-bottom:14px}
+.fw-opt{padding:12px 14px;border:1.5px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.03);cursor:pointer;transition:all .3s;display:flex;align-items:flex-start;gap:10px}
+.fw-opt:hover{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.05)}
+.fw-opt.act{border-color:var(--p);background:rgba(124,58,237,.08);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.fw-opt .fw-ic{font-size:20px;flex-shrink:0;margin-top:1px}
+.fw-opt h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
+.fw-opt p{font-size:11px;color:rgba(255,255,255,.35);line-height:1.4;margin:0}
+.fw-pop{font-size:9px;background:var(--acc);color:#fff;padding:2px 7px;border-radius:4px;font-weight:700;margin-left:6px;text-transform:uppercase}
+.btn-m{width:100%;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--p),#3b82f6);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;animation:float 3s ease-in-out infinite}
+.btn-m:hover{filter:brightness(1.15);transform:translateY(-2px) scale(1.02)}
+.btn-m:active{transform:scale(.97)}
+.neural{text-align:center;padding:30px 0}
+.neural-t{font-size:16px;font-weight:800;margin-bottom:20px;color:var(--p2)}
+.ns{color:rgba(255,255,255,.4);font-size:13px;margin-bottom:10px;min-height:20px;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .3s}
+.ns.on{color:var(--neon);font-weight:600}
+.ns.dn{color:rgba(255,255,255,.2)}
+.ns .ck{display:none}.ns.dn .ck{display:inline}
+.ns .ld{animation:dotP .8s ease infinite;font-weight:700;font-size:16px;color:var(--neon)}
+.ns .ld:nth-child(2){animation-delay:.12s}
+.ns .ld:nth-child(3){animation-delay:.24s}
+.nbar{width:100%;height:5px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden;margin-top:16px}
+.nbar div{height:100%;background:linear-gradient(90deg,var(--p),var(--neon));border-radius:5px;transition:width .4s}
+.out-protect{position:relative;pointer-events:none}
+.out-protect.unlocked{pointer-events:auto}
+.blur-lock{filter:blur(5px);transition:filter .4s}
+.copy-shield{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(2,0,16,.3);border-radius:12px;backdrop-filter:blur(2px)}
+.copy-shield.hidden{display:none}
+.out-hl{font-size:22px;font-weight:900;line-height:1.25;margin-bottom:6px;color:#fff;letter-spacing:-.3px}
+.out-sub{font-size:12.5px;color:rgba(255,255,255,.4);margin-bottom:20px;line-height:1.5}
+.out-st{font-size:11px;font-weight:700;color:var(--p2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.vi{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:9px;margin-bottom:6px}
+.vi .ic{font-size:16px;flex-shrink:0;margin-top:1px}
+.vi .tx{font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.5}
+.vi .tx strong{color:#fff}
+.guar{background:linear-gradient(135deg,rgba(0,255,136,.06),rgba(0,255,136,.02));border:1px solid rgba(0,255,136,.15);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.guar p{font-size:13px;color:rgba(255,255,255,.7);line-height:1.5}
+.guar strong{color:var(--neon)}
+.pricing{text-align:center;margin:14px 0}
+.pricing .old{font-size:12px;color:rgba(255,255,255,.35);text-decoration:line-through}
+.pricing .now{font-size:28px;font-weight:900;color:var(--neon);display:block;margin-top:2px}
+.sec{margin-bottom:18px}
+.outtag{display:inline-block;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.25);padding:4px 10px;border-radius:6px;font-size:10.5px;font-weight:700;color:var(--p2);margin-bottom:10px}
+.roi{background:linear-gradient(135deg,rgba(0,255,136,.04),rgba(124,58,237,.04));border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px;margin:16px 0;text-align:center}
+.roi-title{font-size:11px;font-weight:700;color:var(--p2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
+.roi-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.roi-item{padding:10px 6px;background:rgba(0,0,0,.2);border-radius:8px}
+.roi-num{font-size:20px;font-weight:900;color:var(--neon)}
+.roi-label{font-size:9.5px;color:rgba(255,255,255,.35);margin-top:2px;font-weight:600;text-transform:uppercase}
+.roi-bottom{margin-top:10px;font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
+.roi-bottom strong{color:var(--neon)}
+.urg-bar{background:rgba(255,59,59,.06);border:1px solid rgba(255,59,59,.12);border-radius:10px;padding:12px 16px;margin:0 0 16px;display:flex;align-items:center;gap:10px;animation:urgPulse 3s ease infinite}
+.urg-ic{font-size:20px;flex-shrink:0}
+.urg-txt{font-size:11.5px;color:rgba(255,255,255,.6);line-height:1.4;flex:1}
+.urg-txt strong{color:var(--acc)}
+.urg-timer{font-size:18px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums;min-width:55px;text-align:right;flex-shrink:0}
+
+/* PAYWALL WALLET SECTION */
+.pw-card{background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(59,130,246,.05));border:1.5px solid rgba(124,58,237,.2);border-radius:14px;padding:24px 20px;text-align:center;position:relative;overflow:hidden;animation:borderGlow 3s ease infinite}
+.pw-card::before{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.03),transparent);animation:sheen 3s ease-in-out infinite;pointer-events:none}
+.pw-badge{display:inline-block;background:var(--acc);color:#fff;font-size:10px;font-weight:800;padding:4px 12px;border-radius:12px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px}
+.pw-title{font-size:16px;font-weight:800;margin-bottom:4px;color:#fff}
+.pw-sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:14px;line-height:1.5}
+.pw-price{margin:10px 0 4px}
+.pw-price .was{font-size:22px;color:rgba(255,255,255,.3);text-decoration:line-through;font-weight:700;position:relative;display:inline-block}
+.pw-price .was::after{content:'';position:absolute;left:-4px;right:-4px;top:50%;height:2.5px;background:var(--acc);transform:rotate(-8deg)}
+.pw-price .is{font-size:40px;font-weight:900;color:var(--neon);display:block;margin-top:4px}
+.pw-price .is-label{font-size:12px;color:rgba(255,255,255,.45);font-weight:600}
+.pw-save{display:inline-block;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.15);padding:4px 12px;border-radius:6px;font-size:11px;color:var(--neon);font-weight:700;margin:8px 0 16px}
+.pw-buyers{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px}
+.av-stack{display:flex}
+.av-stack span{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;margin-left:-6px;border:2px solid var(--bg1)}
+.av-stack span:first-child{margin-left:0}
+.pw-buyers p{font-size:10.5px;color:rgba(255,255,255,.4)}
+.pw-buyers strong{color:var(--neon)}
+.pw-feat{text-align:left;margin:14px 0;list-style:none;padding:0}
+.pw-feat li{font-size:11.5px;color:rgba(255,255,255,.55);padding:4px 0;display:flex;align-items:center;gap:7px}
+.pw-guarantee{background:rgba(0,255,136,.04);border:1px solid rgba(0,255,136,.1);border-radius:8px;padding:10px 14px;margin:10px 0 16px;text-align:left}
+.pw-guarantee p{font-size:11px;color:rgba(255,255,255,.5);line-height:1.5}
+.pw-guarantee strong{color:var(--neon)}
+.comp{margin:12px 0;border:1px solid rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.comp-row{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.comp-row:last-child{border:none}
+.comp-row.hd{background:rgba(124,58,237,.08);font-weight:700;color:var(--p2);font-size:10px;text-transform:uppercase}
+.comp-row span:first-child{color:rgba(255,255,255,.5);text-align:left}
+.comp-row span:nth-child(2){text-align:center;color:rgba(255,255,255,.25)}
+.comp-row span:nth-child(3){text-align:center;color:var(--neon);font-weight:700}
+
+/* PAYMENT STEPS */
+.pay-steps{margin-top:4px}
+.pay-step{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:16px;margin-bottom:12px}
+.pay-step-label{font-size:10px;font-weight:700;color:var(--p2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.pay-step-num{width:20px;height:20px;border-radius:50%;background:var(--p);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+
+/* TRUST WALLET SECTION */
+.tw-box{background:linear-gradient(135deg,rgba(0,255,136,.05),rgba(0,200,100,.02));border:1px solid rgba(0,255,136,.12);border-radius:10px;padding:14px}
+.tw-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.tw-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3375BB,#1E66B4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tw-title{font-size:13px;font-weight:700;color:#fff}
+.tw-sub{font-size:10.5px;color:rgba(255,255,255,.35)}
+.tw-detail{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tw-item{background:rgba(0,0,0,.2);border-radius:7px;padding:8px 10px}
+.tw-item-label{font-size:8.5px;color:rgba(255,255,255,.25);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tw-item-val{font-size:12px;font-weight:700;margin-top:2px}
+.tw-item-val.green{color:var(--neon)}
+.tw-item-val.white{color:#fff}
+.tw-addr-wrap{position:relative;margin-bottom:0}
+.tw-addr-label{font-size:8.5px;color:rgba(255,255,255,.25);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.tw-addr-val{font-size:10px;color:var(--neon);word-break:break-all;font-weight:600;line-height:1.5;background:rgba(0,0,0,.25);padding:8px 70px 8px 10px;border-radius:7px;border:1px solid rgba(0,255,136,.1);-webkit-user-select:text;-moz-user-select:text;user-select:text;pointer-events:auto}
+.tw-copy-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.2);color:var(--neon);font-size:10px;padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .2s;font-family:inherit;pointer-events:auto;font-weight:700;white-space:nowrap}
+.tw-copy-btn:hover{background:rgba(0,255,136,.2)}
+.tw-copy-btn.copied{background:var(--neon);color:#000}
+.tw-warning{font-size:10px;color:rgba(255,59,59,.7);margin-top:8px;display:flex;align-items:flex-start;gap:5px;line-height:1.4}
+
+/* PAYMENT CONFIRM */
+.pay-confirm{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px}
+.pay-q{font-size:13.5px;font-weight:700;color:#fff;margin-bottom:12px}
+.pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pay-opt{padding:13px 10px;border:2px solid rgba(255,255,255,.08);border-radius:10px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(255,255,255,.02)}
+.pay-opt:hover{border-color:rgba(255,255,255,.15)}
+.pay-opt.sel-y{border-color:var(--neon);background:rgba(0,255,136,.06);box-shadow:0 0 0 3px rgba(0,255,136,.1)}
+.pay-opt.sel-n{border-color:var(--acc);background:rgba(255,59,59,.06);box-shadow:0 0 0 3px rgba(255,59,59,.1)}
+.pay-opt .po-ic{font-size:22px;margin-bottom:4px}
+.pay-opt .po-txt{font-size:12px;font-weight:700;color:#fff}
+.pay-opt .po-sub{font-size:9.5px;color:rgba(255,255,255,.3);margin-top:2px}
+.btn-confirm{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--neon),#10b981);color:#000;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;pointer-events:auto}
+.btn-confirm:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-confirm:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.btn-confirm.ld{pointer-events:none;opacity:.7}
+.btn-confirm.ld::after{content:'';width:14px;height:14px;border:2px solid transparent;border-top-color:#000;border-radius:50%;animation:spin .5s linear infinite;display:inline-block;margin-left:8px;vertical-align:middle}
+.no-msg{background:rgba(255,59,59,.06);border:1px solid rgba(255,59,59,.15);border-radius:8px;padding:12px 14px;margin-top:10px;text-align:center}
+.no-msg p{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5}
+.no-msg strong{color:var(--acc)}
+
+.wait-box{text-align:center;padding:28px 16px}
+.wait-spinner{width:48px;height:48px;border:3px solid rgba(124,58,237,.15);border-top-color:var(--p2);border-radius:50%;animation:spinSlow 1.2s linear infinite;margin:0 auto 16px}
+.wait-box h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.wait-box p{font-size:12.5px;color:rgba(255,255,255,.4);line-height:1.6}
+.wait-id{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:8px 12px;font-size:10px;color:rgba(255,255,255,.3);word-break:break-all;margin:10px 0;font-family:monospace}
+.wait-status{display:inline-flex;align-items:center;gap:6px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);padding:6px 14px;border-radius:8px;font-size:11px;font-weight:700;color:#fbbf24;margin-top:8px}
+.ws-dot{width:6px;height:6px;border-radius:50%;background:#fbbf24;animation:waitPulse 1.5s ease infinite}
+.wait-progress{width:100%;height:4px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin:14px 0}
+.wait-progress div{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:4px;animation:progressBar 8s ease infinite}
+.wait-note{font-size:10.5px;color:rgba(255,255,255,.22);margin-top:10px;line-height:1.5}
+
+.lf{border-top:1px solid rgba(255,255,255,.06);padding-top:18px;margin-top:8px}
+.lf-t{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.lf-sub{font-size:11.5px;color:rgba(255,255,255,.35);margin-bottom:14px}
+.lf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-l{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--neon),#10b981);color:#000;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .3s;margin-top:2px}
+.btn-l:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-l.ld{pointer-events:none;opacity:.7}
+.btn-l.ld::after{content:'';width:14px;height:14px;border:2px solid transparent;border-top-color:#000;border-radius:50%;animation:spin .5s linear infinite;display:inline-block;margin-left:8px;vertical-align:middle}
+.btn-bk{background:none;border:none;color:rgba(255,255,255,.3);font-size:12.5px;cursor:pointer;font-family:inherit;padding:8px 0;display:flex;align-items:center;gap:4px;transition:color .2s;margin-top:12px;pointer-events:auto}
+.btn-bk:hover{color:#fff}
+.err{color:var(--acc);font-size:11px;margin:-8px 0 10px 2px;display:none}
+.err.on{display:block}
+.ok{text-align:center;padding:16px 0;animation:fadeUp .4s ease}
+.ok-ic{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:26px;color:#fff;animation:pop .4s ease}
+.ok h3{font-size:18px;font-weight:800;margin-bottom:5px}
+.ok p{font-size:12.5px;color:rgba(255,255,255,.4);line-height:1.5}
+.pro-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,rgba(0,255,136,.1),rgba(0,255,136,.03));border:1px solid rgba(0,255,136,.2);padding:5px 12px;border-radius:16px;font-size:10px;font-weight:700;color:var(--neon);text-transform:uppercase;margin-bottom:12px}
+.gen-count{text-align:center;margin-top:10px;font-size:11px;color:rgba(255,255,255,.25)}
+@media(max-width:400px){
+.wrap{padding:16px 12px 32px}.hdr h1{font-size:24px}
+.row2,.lf-row,.pay-opts,.pend-actions,.pend-meta,.tw-detail{grid-template-columns:1fr}
+.out-hl{font-size:19px}.card{padding:22px 18px}
+.pw-price .is{font-size:32px}.roi-grid,.admin-stats{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="space">
+<canvas id="stars"></canvas><canvas id="stars2"></canvas><canvas id="stars3"></canvas>
+<div class="nebula nebula-1"></div><div class="nebula nebula-2"></div>
+<div class="ss" style="top:12%;left:80%"></div><div class="ss" style="top:35%;left:50%"></div><div class="ss" style="top:65%;left:20%"></div>
+</div>
+
+<div id="ownerTab" title="Owner Panel">⚙️<span class="owner-notif" id="ownerNotif" style="display:none">!</span></div>
+
+<div id="ownerOverlay">
+<div class="owner-modal">
+<button class="om-close" id="omClose">✕</button>
+<div id="ownerContent"></div>
+</div>
+</div>
+
+<div class="wrap">
+<header class="hdr">
+<div class="hdr-badge">⚡ AI-Powered Engine</div>
+<h1>GymSite Offer Architect</h1>
+<p>The same frameworks used by 7-figure gym owners. Generate yours in 30 seconds.</p>
+<div class="sp-bar"><span class="sp-dot"></span><span><strong id="liveCount">2,847</strong> gym owners have generated offers</span></div>
+</header>
+<div class="testi">
+<div class="testi-card"><div class="testi-top"><div class="testi-av" style="background:linear-gradient(135deg,#7c3aed,#3b82f6)">M</div><div><div class="testi-name">Mike Reynolds</div><div class="testi-gym">Iron Athletics — Austin, TX</div></div><div class="testi-stars">★★★★★</div></div><div class="testi-txt">"47 leads first week. Pays for itself in one signup."<div class="testi-result">↑ 312% more leads</div></div></div>
+<div class="testi-card"><div class="testi-top"><div class="testi-av" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">S</div><div><div class="testi-name">Sarah Kim</div><div class="testi-gym">FitBody Studio — Miami, FL</div></div><div class="testi-stars">★★★★★</div></div><div class="testi-txt">"83 new members. Best $49 ever spent on marketing."<div class="testi-result">↑ $12,450 revenue</div></div></div>
+</div>
+<div id="app"></div>
+</div>
+
+<script>
+function initStars(id,c,sp,sz){var cv=document.getElementById(id),ctx=cv.getContext('2d'),w,h,st=[];function rs(){w=cv.width=innerWidth;h=cv.height=innerHeight*2;st=[];for(var i=0;i<c;i++)st.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*sz+.3,o:Math.random()*.7+.3})}rs();addEventListener('resize',rs);var off=0;(function d(){ctx.clearRect(0,0,w,h);st.forEach(function(s){ctx.beginPath();ctx.arc(s.x,(s.y+off)%h,s.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+s.o+')';ctx.fill()});off+=sp;requestAnimationFrame(d)})()}
+initStars('stars',180,.12,1.2);initStars('stars2',80,.06,1.8);initStars('stars3',40,.03,2.2);
+
+document.addEventListener('copy',function(e){if(!isPro()){e.preventDefault();e.clipboardData.setData('text/plain','⚠️ Upgrade to Pro to copy.')}});
+document.addEventListener('contextmenu',function(e){if(!isPro())e.preventDefault()});
+document.addEventListener('keydown',function(e){if(!isPro()&&(e.ctrlKey||e.metaKey)&&'cCaAuUsS'.indexOf(e.key)>-1)e.preventDefault()});
+
+var lc=2847;setInterval(function(){lc+=Math.floor(Math.random()*3);var el=document.getElementById('liveCount');if(el)el.textContent=lc.toLocaleString()},8000);
+
+/* ═══ CONFIG ═══ */
+var W3F_KEY='55a5b9fa-5e1f-4c40-a364-3e364d011c2f';
+var W3F_URL='https://api.web3forms.com/submit';
+var WALLET='0x263BC40ca9715a4e13470772B59CD0Acc7E4410B';
+var OWNER_PASS='vashuk@thinknewlabs.owner';
+var FREE_GENS=1;
+
+/* ═══ STATE ═══ */
+var genCount=parseInt(localStorage.getItem('goa_gc')||'0');
+var paidUsers=JSON.parse(localStorage.getItem('goa_paid')||'{}');
+var pendingUsers=JSON.parse(localStorage.getItem('goa_pend')||'{}');
+var deniedUsers=JSON.parse(localStorage.getItem('goa_deny')||'{}');
+var ownerAuth=localStorage.getItem('goa_owner')==='true';
+var fw='6week',gym={},aud='',goal='',bonus='',offer=null;
+var urgencyEnd=parseInt(localStorage.getItem('goa_urg')||'0');
+if(!urgencyEnd||urgencyEnd<Date.now()){urgencyEnd=Date.now()+1800000;localStorage.setItem('goa_urg',urgencyEnd)}
+
+/* UPDATE NOTIF BADGE */
+function updateBadge(){var n=Object.keys(pendingUsers).length;var el=document.getElementById('ownerNotif');if(el){el.style.display=n>0?'flex':'none';el.textContent=n}}
+updateBadge();
+
+function uid(){return btoa((gym.name||'x')+'|'+(gym.city||'x')+'|'+(aud||'x')).replace(/=/g,'')}
+function isPro(){var id=uid();if(paidUsers[id])return true;var ks=Object.keys(paidUsers);for(var i=0;i<ks.length;i++){var u=paidUsers[ks[i]];if(u&&u.gym&&gym.name&&u.gym.toLowerCase()===gym.name.toLowerCase())return true}return false}
+function isPending(){var id=uid();if(pendingUsers[id])return true;var ks=Object.keys(pendingUsers);for(var i=0;i<ks.length;i++){var u=pendingUsers[ks[i]];if(u&&u.gym&&gym.name&&u.gym.toLowerCase()===gym.name.toLowerCase())return true}return false}
+function markPending(email){var id=uid();pendingUsers[id]={ts:Date.now(),gym:gym.name,city:gym.city,aud:aud,goal:goal,fw:fw,email:email||'Not provided'};localStorage.setItem('goa_pend',JSON.stringify(pendingUsers));updateBadge()}
+function grantUser(id){if(!pendingUsers[id])return;paidUsers[id]=Object.assign({},pendingUsers[id],{grantedAt:Date.now()});localStorage.setItem('goa_paid',JSON.stringify(paidUsers));delete pendingUsers[id];localStorage.setItem('goa_pend',JSON.stringify(pendingUsers));updateBadge()}
+function denyUser(id){if(!pendingUsers[id])return;deniedUsers[id]=Object.assign({},pendingUsers[id],{deniedAt:Date.now()});localStorage.setItem('goa_deny',JSON.stringify(deniedUsers));delete pendingUsers[id];localStorage.setItem('goa_pend',JSON.stringify(pendingUsers));updateBadge()}
+function getTimer(){var d=urgencyEnd-Date.now();if(d<=0)return'00:00';var m=Math.floor(d/60000);var s=Math.floor((d%60000)/1000);return(m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function timeAgo(ts){var d=Date.now()-ts,m=Math.floor(d/60000);if(m<1)return'Just now';if(m<60)return m+'m ago';var h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago'}
+
+function w3f(data,cb,err){
+var fd=new FormData();
+fd.append('access_key',W3F_KEY);
+Object.keys(data).forEach(function(k){fd.append(k,data[k])});
+fetch(W3F_URL,{method:'POST',body:fd,headers:{'Accept':'application/json'}})
+.then(function(r){return r.json()}).then(function(j){if(j.success)cb(j);else err&&err(j)}).catch(function(e){err&&err(e)})}
+
+/* ═══ OWNER PANEL ═══ */
+document.getElementById('ownerTab').addEventListener('click',function(){document.getElementById('ownerOverlay').classList.add('open');ownerAuth?renderAdmin():renderLogin()});
+document.getElementById('omClose').addEventListener('click',function(){document.getElementById('ownerOverlay').classList.remove('open')});
+document.getElementById('ownerOverlay').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+
+function renderLogin(){
+document.getElementById('ownerContent').innerHTML=
+'<div class="login-wrap"><div style="font-size:40px;margin-bottom:12px">🔐</div>'+
+'<div class="om-title" style="justify-content:center">Owner Access</div>'+
+'<div class="om-sub" style="text-align:center;margin-bottom:16px">Enter your admin password to continue</div>'+
+'<label>Password</label>'+
+'<input class="inp" id="owPw" type="password" placeholder="Enter owner password..." style="-webkit-user-select:text;user-select:text;pointer-events:auto;margin-bottom:8px">'+
+'<div class="login-err" id="loginErr">⚠️ Incorrect password. Access denied.</div>'+
+'<button class="btn-login" id="loginBtn">🔓 Unlock Admin Panel</button></div>';
+var doLogin=function(){var p=document.getElementById('owPw').value;if(p===OWNER_PASS){ownerAuth=true;localStorage.setItem('goa_owner','true');renderAdmin()}else{document.getElementById('loginErr').classList.add('on');document.getElementById('owPw').value=''}};
+document.getElementById('loginBtn').addEventListener('click',doLogin);
+document.getElementById('owPw').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()})}
+
+function renderAdmin(){
+var pk=Object.keys(pendingUsers),gk=Object.keys(paidUsers),dk=Object.keys(deniedUsers);
+var html='<div class="om-title">👑 Owner Dashboard</div>'+
+'<div class="om-sub">Manage payment verifications — Check Trust Wallet first</div>'+
+'<div class="admin-stats">'+
+'<div class="admin-stat pend"><div class="as-num" id="aStat0">'+pk.length+'</div><div class="as-label">Pending</div></div>'+
+'<div class="admin-stat"><div class="as-num" id="aStat1">'+gk.length+'</div><div class="as-label">Granted</div></div>'+
+'<div class="admin-stat den"><div class="as-num" id="aStat2">'+dk.length+'</div><div class="as-label">Denied</div></div></div>'+
+'<div class="admin-section-t">🟡 Awaiting Your Decision ('+pk.length+')</div>';
+
+if(pk.length===0){html+='<div class="admin-empty">✨ No pending payment claims</div>'}
+else{pk.forEach(function(k){var u=pendingUsers[k];
+html+='<div class="pend-card" id="pc-'+k+'">'+
+'<div class="pend-top">'+
+'<div class="pend-av">'+((u.gym||'?')[0]).toUpperCase()+'</div>'+
+'<div class="pend-info"><div class="pend-name">'+(u.gym||'Unknown Gym')+'</div>'+
+'<div class="pend-detail">📧 '+(u.email||'No email provided')+'</div></div>'+
+'<div class="pend-status waiting">⏳ Pending</div></div>'+
+'<div class="pend-meta">'+
+'<div class="pend-meta-item"><div class="pm-label">City</div><div class="pm-val">'+(u.city||'—')+'</div></div>'+
+'<div class="pend-meta-item"><div class="pm-label">Audience</div><div class="pm-val">'+(u.aud||'—')+'</div></div>'+
+'<div class="pend-meta-item"><div class="pm-label">Goal</div><div class="pm-val">'+(u.goal||'—')+'</div></div>'+
+'<div class="pend-meta-item"><div class="pm-label">Framework</div><div class="pm-val">'+(u.fw||'—')+'</div></div></div>'+
+'<div class="pend-time">🕐 '+timeAgo(u.ts)+' — Check your Trust Wallet for $49 USDT</div>'+
+'<div class="pend-actions" id="pa-'+k+'">'+
+'<button class="btn-grant" data-id="'+k+'">✅ Grant Access</button>'+
+'<button class="btn-deny" data-id="'+k+'">❌ Deny Access</button>'+
+'</div></div>'})}
+
+html+='<div class="admin-section-t">✅ Granted ('+gk.length+')</div>';
+if(gk.length===0){html+='<div class="admin-empty">No granted users yet</div>'}
+else{gk.forEach(function(k){var u=paidUsers[k];html+='<div class="pend-card"><div class="pend-top"><div class="pend-av" style="background:linear-gradient(135deg,#22c55e,#16a34a)">'+((u.gym||'?')[0]).toUpperCase()+'</div><div class="pend-info"><div class="pend-name">'+(u.gym||'—')+'</div><div class="pend-detail">📧 '+(u.email||'—')+'</div></div><div class="pend-status granted">✅ Pro</div></div></div>'})}
+
+html+='<div class="admin-section-t">❌ Denied ('+dk.length+')</div>';
+if(dk.length===0){html+='<div class="admin-empty">No denied users</div>'}
+else{dk.forEach(function(k){var u=deniedUsers[k];html+='<div class="pend-card"><div class="pend-top"><div class="pend-av" style="background:linear-gradient(135deg,#ef4444,#dc2626)">'+((u.gym||'?')[0]).toUpperCase()+'</div><div class="pend-info"><div class="pend-name">'+(u.gym||'—')+'</div><div class="pend-detail">📧 '+(u.email||'—')+'</div></div><div class="pend-status denied">❌ Denied</div></div></div>'})}
+
+html+='<button class="btn-bk" id="adminLogout" style="margin-top:16px;justify-content:center;width:100%;color:rgba(255,255,255,.25)">🔒 Logout</button>';
+document.getElementById('ownerContent').innerHTML=html;
+
+document.querySelectorAll('.btn-grant').forEach(function(b){b.addEventListener('click',function(){
+var id=this.getAttribute('data-id');grantUser(id);
+document.getElementById('pa-'+id).innerHTML='<div class="btn-done g">✅ Access Granted — User is now Pro</div>';
+var st=document.querySelector('#pc-'+id+' .pend-status');if(st){st.className='pend-status granted';st.textContent='✅ Pro'}
+updateStats()})});
+
+document.querySelectorAll('.btn-deny').forEach(function(b){b.addEventListener('click',function(){
+var id=this.getAttribute('data-id');denyUser(id);
+document.getElementById('pa-'+id).innerHTML='<div class="btn-done d">❌ Access Denied</div>';
+var st=document.querySelector('#pc-'+id+' .pend-status');if(st){st.className='pend-status denied';st.textContent='❌ Denied'}
+updateStats()})});
+
+document.getElementById('adminLogout').addEventListener('click',function(){ownerAuth=false;localStorage.removeItem('goa_owner');document.getElementById('ownerOverlay').classList.remove('open')})}
+
+function updateStats(){
+var s0=document.getElementById('aStat0'),s1=document.getElementById('aStat1'),s2=document.getElementById('aStat2');
+if(s0)s0.textContent=Object.keys(pendingUsers).length;
+if(s1)s1.textContent=Object.keys(paidUsers).length;
+if(s2)s2.textContent=Object.keys(deniedUsers).length;
+updateBadge()}
+
+/* ═══ TEMPLATES ═══ */
+var T={
+"6week":{nm:"The 6-Week Transformation",ic:"🔥",ds:"Speed & rapid results",pop:true,
+hl:function(g,go,au){return au+' in '+g.city+': Lose 10+ Lbs in 6 Weeks — Or Don\'t Pay.'},
+sh:function(g){return g.name+' — Only 20 spots available.'},
+sk:function(go,bo){return[{i:"📋",t:'<strong>'+go+' Blueprint</strong> — Custom protocol ($497)'},{i:"🥗",t:'<strong>'+bo+'</strong> — Free with cohort ($297)'},{i:"📱",t:'<strong>Daily Check-ins</strong> — 42-day coaching ($399)'},{i:"📸",t:'<strong>Before/After Shoot</strong> — Pro photos ($199)'}]},
+gu:function(g){return'No results in 6 weeks? <strong>'+g.name+' refunds every penny.</strong>'},tv:"$1,392",pr:"$299"},
+"challenge":{nm:"The Challenge Model",ic:"🏆",ds:"Community & competition",
+hl:function(g,go,au){return'The '+g.city+' '+go+' Challenge: '+au+', Compete Now.'},
+sh:function(g){return g.name+'\'s most intense 30-day group challenge.'},
+sk:function(go,bo){return[{i:"👥",t:'<strong>Team '+go+'</strong> — Leaderboard + prizes ($399)'},{i:"🥗",t:'<strong>'+bo+'</strong> — Day 1 bonus ($297)'},{i:"🏅",t:'<strong>Grand Prize</strong> — 3 months free + gear ($899)'},{i:"📊",t:'<strong>Weekly Scans</strong> — Track real progress ($199)'}]},
+gu:function(g){return'No results? <strong>Next challenge free at '+g.name+'.</strong>'},tv:"$1,794",pr:"$199"},
+"vip":{nm:"The VIP Personal Pivot",ic:"👑",ds:"High-ticket 1-on-1",
+hl:function(g,go,au){return au+': Your Private '+go+' Concierge at '+g.name+'.'},
+sh:function(g){return'Only 5 VIP slots in '+g.city+'.'},
+sk:function(go,bo){return[{i:"🔑",t:'<strong>1-on-1 Coaching</strong> — 3x/week ($2,400)'},{i:"🥗",t:'<strong>'+bo+' + Meal Prep</strong> ($697)'},{i:"📲",t:'<strong>24/7 Coach Access</strong> ($999)'},{i:"🧖",t:'<strong>Monthly Recovery Day</strong> ($399)'}]},
+gu:function(g){return'<strong>Results-or-free.</strong> '+g.name+' coaches you free until goals are hit.'},tv:"$4,495",pr:"$997"}
+};
+var NS=["Analyzing Local Demographics","Calculating Risk Reversal","Injecting Urgency Triggers","Building Value Stack","Compiling Offer Architecture"];
+
+function nav(v){var a=document.getElementById('app');window.scrollTo({top:0,behavior:'smooth'});
+if(v==='form')showForm(a);else if(v==='neural')showNeural(a);else if(v==='output')showOutput(a)}
+
+function showForm(el){
+if(isPending()&&!isPro()){showWaiting(el);return}
+el.innerHTML='<div class="card"><div class="card-t">📝 Gym Details</div>'+
+'<div class="row2"><div><label>Gym Name</label><input class="inp" id="gn" placeholder="Iron Paradise" value="'+(gym.name||'')+'"></div>'+
+'<div><label>City</label><input class="inp" id="gc" placeholder="Miami" value="'+(gym.city||'')+'"></div></div>'+
+'<label>Target Audience</label><select class="inp" id="ga"><option value="">Select audience...</option>'+
+['Busy Moms','Corporate Professionals','College Athletes','Beginners Over 40','Brides-To-Be','Post-Rehab Clients'].map(function(a){return'<option'+(aud===a?' selected':'')+'>'+a+'</option>'}).join('')+'</select>'+
+'<div class="row2"><div><label>Primary Goal</label><select class="inp" id="gg"><option value="">Select goal...</option>'+
+['Weight Loss','Muscle Building','Functional Fitness','Body Recomposition','Athletic Performance'].map(function(g){return'<option'+(goal===g?' selected':'')+'>'+g+'</option>'}).join('')+'</select></div>'+
+'<div><label>Irresistible Bonus</label><select class="inp" id="gb"><option value="">Select bonus...</option>'+
+['Free Nutrition Plan','Free PT Session','Meal Prep Guide','Supplement Starter Kit','Gym Merch Bundle'].map(function(b){return'<option'+(bonus===b?' selected':'')+'>'+b+'</option>'}).join('')+'</select></div></div>'+
+'<div class="err" id="e1">Please fill in all fields</div></div>'+
+'<div class="card"><div class="card-t">🧠 Offer Framework</div><div class="fw-sel">'+
+Object.keys(T).map(function(k){var v=T[k];return'<div class="fw-opt'+(fw===k?' act':'')+'" data-f="'+k+'"><span class="fw-ic">'+v.ic+'</span><div><h4>'+v.nm+(v.pop?'<span class="fw-pop">Popular</span>':'')+'</h4><p>'+v.ds+'</p></div></div>'}).join('')+'</div></div>'+
+'<div style="margin-top:16px"><button class="btn-m" id="genB">⚡ Generate Killer Offer — Free</button>'+
+'<div class="gen-count">'+(isPro()?'👑 PRO — Unlimited':Math.max(0,FREE_GENS-genCount)+' free generation left')+'</div></div>';
+document.querySelectorAll('.fw-opt').forEach(function(o){o.addEventListener('click',function(){document.querySelectorAll('.fw-opt').forEach(function(x){x.classList.remove('act')});o.classList.add('act');fw=o.dataset.f})});
+document.getElementById('genB').addEventListener('click',function(){
+var n=document.getElementById('gn').value.trim(),c=document.getElementById('gc').value.trim(),a=document.getElementById('ga').value,g=document.getElementById('gg').value,b=document.getElementById('gb').value;
+if(!n||!c||!a||!g||!b){document.getElementById('e1').classList.add('on');return}
+gym={name:n,city:c};aud=a;goal=g;bonus=b;
+if(!isPro()&&genCount>=FREE_GENS){showPaywall();return}
+genCount++;localStorage.setItem('goa_gc',genCount);nav('neural')})}
+
+function showWaiting(el){
+var id=uid();
+el.innerHTML='<div class="card"><div class="wait-box">'+
+'<div class="wait-spinner"></div>'+
+'<h3>Verification in Progress ⏳</h3>'+
+'<p>Our team is checking your payment in Trust Wallet. Usually <strong style="color:#fff">5–15 minutes</strong>.</p>'+
+'<div class="wait-progress"><div></div></div>'+
+'<div class="wait-status"><span class="ws-dot"></span> Pending Verification</div>'+
+'<div class="wait-id">Verification ID: '+id+'</div>'+
+'<p class="wait-note">💡 This page auto-unlocks when confirmed. You can close and return — progress is saved.</p>'+
+'</div></div>';
+var pi=setInterval(function(){if(isPro()){clearInterval(pi);
+el.innerHTML='<div class="card"><div class="ok"><div class="ok-ic">🎉</div><h3>Payment Verified! You\'re Pro!</h3><p>Full access unlocked. Generating your offer...</p></div></div>';
+genCount++;localStorage.setItem('goa_gc',genCount);setTimeout(function(){nav('neural')},2200)}},5000)}
+
+function showPaywall(){
+var app=document.getElementById('app'),payChoice=null;
+app.innerHTML='<div class="card">'+
+'<div class="urg-bar"><span class="urg-ic">⏰</span><div class="urg-txt"><strong>Limited-Time Price</strong> — Expires soon</div><div class="urg-timer" id="urgT">'+getTimer()+'</div></div>'+
+'<div class="pw-card">'+
+'<div class="pw-badge">🔥 Special Offer</div>'+
+'<div class="pw-title">Unlock GymSite Offer Architect Pro</div>'+
+'<div class="pw-sub">Unlimited offers. Full copy access. Lifetime access.</div>'+
+'<div class="pw-price"><span class="was">$119</span><span class="is-label">Now at only</span><span class="is">$49</span></div>'+
+'<div class="pw-save">You save $70 — 59% OFF</div>'+
+'<div class="pw-buyers"><div class="av-stack"><span style="background:linear-gradient(135deg,#7c3aed,#3b82f6)">M</span><span style="background:linear-gradient(135deg,#f59e0b,#ef4444)">S</span><span style="background:linear-gradient(135deg,#22c55e,#14b8a6)">J</span><span style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">A</span></div><p><strong>2,847+</strong> gym owners using this</p></div>'+
+'<div class="comp"><div class="comp-row hd"><span>Feature</span><span>Free</span><span>Pro $49</span></div>'+
+'<div class="comp-row"><span>Generations</span><span>1</span><span>∞ Unlimited</span></div>'+
+'<div class="comp-row"><span>Copy & Export</span><span>🔒</span><span>✅</span></div>'+
+'<div class="comp-row"><span>All Frameworks</span><span>🔒</span><span>✅</span></div>'+
+'<div class="comp-row"><span>Lifetime Access</span><span>🔒</span><span>✅</span></div></div>'+
+'<ul class="pw-feat"><li>✅ Unlimited offer generation</li><li>✅ Copy & export all content</li><li>✅ All 3 proven frameworks</li><li>✅ LeadLock Pro integration</li><li>✅ Free lifetime updates</li></ul>'+
+'<div class="pw-guarantee"><p>🛡️ <strong>Guarantee:</strong> Generate 10 leads in 30 days or full refund. Zero risk.</p></div>'+
+
+'<div class="pay-steps">'+
+
+'<div class="pay-step">'+
+'<div class="pay-step-label"><span class="pay-step-num">1</span> Send Payment to Trust Wallet</div>'+
+'<div class="tw-box">'+
+'<div class="tw-header">'+
+'<div class="tw-logo">💎</div>'+
+'<div><div class="tw-title">Trust Wallet — USDT Payment</div><div class="tw-sub">Send exactly $49 on Polygon network</div></div></div>'+
+'<div class="tw-detail">'+
+'<div class="tw-item"><div class="tw-item-label">Amount</div><div class="tw-item-val green">$49 Tether USDT</div></div>'+
+'<div class="tw-item"><div class="tw-item-label">Network</div><div class="tw-item-val white">Polygon </div></div>'+
+'<div class="tw-item"><div class="tw-item-label">Token</div><div class="tw-item-val white"> Tether USDT(polygon) </div></div>'+
+'<div class="tw-item"><div class="tw-item-label">Wallet App</div><div class="tw-item-val white">Trust Wallet</div></div></div>'+
+'<div class="tw-addr-wrap">'+
+'<div class="tw-addr-label">Recipient Wallet Address</div>'+
+'<div class="tw-addr-val" id="walletAddr">0x263BC40ca9715a4e13470772B59CD0Acc7E4410B</div>'+
+'<button class="tw-copy-btn" id="copyWallet">Copy</button></div>'+
+'<div class="tw-warning">⚠️ Only send on <strong>tether usdt on polygon</strong>. Wrong network = lost funds.</div>'+
+'</div></div>'+
+
+'<div class="pay-step">'+
+'<div class="pay-step-label"><span class="pay-step-num">2</span> Confirm Your Payment</div>'+
+'<div class="pay-confirm">'+
+'<div class="pay-q">Have you completed the $49 USDT payment above?</div>'+
+'<div class="pay-opts">'+
+'<div class="pay-opt" id="payY"><div class="po-ic">✅</div><div class="po-txt">Yes, I\'ve Paid</div><div class="po-sub">Sent $49 USDT to the address</div></div>'+
+'<div class="pay-opt" id="payN"><div class="po-ic">❌</div><div class="po-txt">Not Yet</div><div class="po-sub">Haven\'t paid yet</div></div></div>'+
+'<div style="display:none" id="emailWrap">'+
+'<label style="margin-bottom:6px;margin-top:4px">Your Email (for verification updates)</label>'+
+'<input class="inp" id="payEmail" type="email" placeholder="your@email.com" style="-webkit-user-select:text;user-select:text;pointer-events:auto">'+
+'</div>'+
+'<div id="payMsg"></div>'+
+'<button class="btn-confirm" id="cfmBtn" disabled>Select an option above</button>'+
+'</div></div>'+
+
+'</div>'+ /* end pay-steps */
+'</div>'+ /* end pw-card */
+'<button class="btn-bk" id="pwBk">← Back to Form</button></div>';
+
+var ti=setInterval(function(){var el=document.getElementById('urgT');if(!el){clearInterval(ti);return}el.textContent=getTimer()},1000);
+
+document.getElementById('copyWallet').addEventListener('click',function(){
+var btn=this;
+navigator.clipboard.writeText(WALLET).then(function(){btn.textContent='Copied!';btn.classList.add('copied');setTimeout(function(){btn.textContent='Copy';btn.classList.remove('copied')},2500)}).catch(function(){
+var ta=document.createElement('textarea');ta.value=WALLET;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+btn.textContent='Copied!';btn.classList.add('copied');setTimeout(function(){btn.textContent='Copy';btn.classList.remove('copied')},2500)})});
+
+document.getElementById('payY').addEventListener('click',function(){
+payChoice='yes';
+this.classList.add('sel-y');document.getElementById('payN').classList.remove('sel-y','sel-n');
+document.getElementById('emailWrap').style.display='block';
+document.getElementById('payMsg').innerHTML='';
+var btn=document.getElementById('cfmBtn');
+btn.removeAttribute('disabled');btn.textContent='✅ Submit — Notify Owner to Verify';
+btn.style.background='linear-gradient(135deg,var(--neon),#10b981)'});
+
+document.getElementById('payN').addEventListener('click',function(){
+payChoice='no';
+this.classList.add('sel-n');document.getElementById('payY').classList.remove('sel-y','sel-n');
+document.getElementById('emailWrap').style.display='none';
+document.getElementById('payMsg').innerHTML='<div class="no-msg"><p>☝️ Please send <strong>$49 USDT on Polygon</strong> to the address in Step 1 first, then select <strong>"Yes, I\'ve Paid"</strong>.</p></div>';
+var btn=document.getElementById('cfmBtn');
+btn.removeAttribute('disabled');btn.textContent='❌ I Haven\'t Paid Yet';
+btn.style.background='linear-gradient(135deg,#ef4444,#dc2626)'});
+
+document.getElementById('cfmBtn').addEventListener('click',function(){
+if(!payChoice)return;
+if(payChoice==='no'){document.getElementById('payMsg').innerHTML='<div class="no-msg"><p>💳 Please complete the payment first in Step 1, then select <strong>"Yes"</strong>.</p></div>';return}
+var email=document.getElementById('payEmail').value.trim();
+var btn=this;btn.classList.add('ld');btn.textContent='Submitting';
+var id=uid();
+w3f({
+subject:'💰 PAYMENT CLAIM — '+gym.name+' ('+gym.city+') — CHECK TRUST WALLET NOW',
+gym_name:gym.name,
+city:gym.city,
+audience:aud,
+goal:goal,
+framework:fw,
+email:email||'Not provided',
+user_id:id,
+wallet_address:WALLET,
+amount_claimed:'$49 USDT Polygon',
+timestamp:new Date().toISOString(),
+message:'GYM OWNER '+gym.name+' claims they have paid $49 USDT to '+WALLET+' — Please check Trust Wallet and grant or deny access in the Owner Panel.'
+},
+function(){markPending(email);showWaiting(app)},
+function(){markPending(email);showWaiting(app)})});
+
+document.getElementById('pwBk').addEventListener('click',function(){nav('form')})}
+
+function showNeural(el){
+el.innerHTML='<div class="card"><div class="neural"><div class="neural-t">🧠 Neural Construction™</div>'+
+NS.map(function(_,i){return'<div class="ns" id="s'+i+'"><span class="ck">✓</span> '+NS[i]+'</div>'}).join('')+
+'<div class="nbar"><div id="prog" style="width:0%"></div></div></div></div>';
+var step=0;function next(){if(step>0){var p=document.getElementById('s'+(step-1));if(p){p.classList.remove('on');p.classList.add('dn')}}
+if(step<NS.length){var cur=document.getElementById('s'+step);if(cur){cur.classList.add('on');cur.innerHTML='<span class="ck">✓</span> '+NS[step]+' <span class="ld">.</span><span class="ld">.</span><span class="ld">.</span>'}
+var pr=document.getElementById('prog');if(pr)pr.style.width=((step+1)/NS.length*100)+'%';step++;setTimeout(next,650)}
+else{var t=T[fw];offer={hl:t.hl(gym,goal,aud),sh:t.sh(gym),sk:t.sk(goal,bonus),gu:t.gu(gym),tv:t.tv,pr:t.pr,nm:t.nm};setTimeout(function(){nav('output')},400)}}
+setTimeout(next,350)}
+
+function showOutput(el){
+if(!offer){nav('form');return}
+var o=offer,pro=isPro(),cv=parseInt(o.pr.replace(/[^0-9]/g,'')),yv=cv*12;
+el.innerHTML='<div class="card">'+(pro?'<div class="pro-badge">👑 PRO — Full Access</div>':'')+
+'<div class="sec"><div class="out-st">🎯 Generated Offer</div><span class="outtag">'+o.nm+'</span></div>'+
+'<div class="out-protect'+(pro?' unlocked':'')+'"><div class="'+(pro?'':'blur-lock')+'">'+
+'<h2 class="out-hl">"'+o.hl+'"</h2><p class="out-sub">'+o.sh+'</p>'+
+'<div class="sec"><div class="out-st">💎 Value Stack</div>'+o.sk.map(function(s){return'<div class="vi"><span class="ic">'+s.i+'</span><div class="tx">'+s.t+'</div></div>'}).join('')+'</div>'+
+'<div class="pricing"><span class="old">Total Value: '+o.tv+'</span><span class="now">Today: '+o.pr+'</span></div>'+
+'<div class="sec"><div class="out-st">🛡️ Guarantee</div><div class="guar"><p>'+o.gu+'</p></div></div>'+
+'<div class="roi"><div class="roi-title">📊 Revenue Projection</div>'+
+'<div class="roi-grid"><div class="roi-item"><div class="roi-num">'+o.pr+'</div><div class="roi-label">Per Client</div></div>'+
+'<div class="roi-item"><div class="roi-num">$'+yv.toLocaleString()+'</div><div class="roi-label">Per Year</div></div>'+
+'<div class="roi-item"><div class="roi-num">$'+(yv*20).toLocaleString()+'</div><div class="roi-label">20 Clients</div></div></div>'+
+'<div class="roi-bottom">= <strong>$'+(yv*20).toLocaleString()+'+ annual revenue</strong></div></div>'+
+'</div>'+(!pro?'<div class="copy-shield"><div class="pw-card" style="margin:0;max-width:300px;padding:20px"><div class="pw-badge">🔒 Locked</div><div class="pw-title" style="font-size:14px">Unlock to Copy & Use</div><div class="pw-price"><span class="was" style="font-size:18px">$119</span><span class="is-label">Only</span><span class="is" style="font-size:32px">$49</span></div><button class="btn-confirm" id="unlkB" style="margin-top:10px;pointer-events:auto">🔓 Unlock Now — $49</button></div></div>':'')+
+'</div><div class="lf" id="lfA">'+lfHTML()+'</div>'+
+'<button class="btn-bk" id="bkB">← Generate Another Offer</button></div>';
+if(!pro){var ub=document.getElementById('unlkB');if(ub)ub.addEventListener('click',function(){showPaywall()})}
+bindLF();document.getElementById('bkB').addEventListener('click',function(){nav('form')})}
+
+function lfHTML(){return'<div class="lf-t">🔓 LeadLock Pro</div><p class="lf-sub">Capture leads from your offer</p>'+
+'<div class="lf-row"><div><label>Name</label><input class="inp" id="lfN" placeholder="Jane Doe"></div>'+
+'<div><label>Email</label><input class="inp" id="lfE" type="email" placeholder="jane@email.com"></div></div>'+
+'<div class="err" id="ne">Please enter a name</div><div class="err" id="ee">Please enter a valid email</div>'+
+'<button class="btn-l" id="lfB">Claim This Offer 🚀</button>'}
+
+function bindLF(){var b=document.getElementById('lfB');if(!b)return;
+b.addEventListener('click',function(){
+var n=document.getElementById('lfN').value.trim(),e=document.getElementById('lfE').value.trim();
+document.getElementById('ne').classList.remove('on');document.getElementById('ee').classList.remove('on');
+var ok=1;if(!n){document.getElementById('ne').classList.add('on');ok=0}
+if(!e||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){document.getElementById('ee').classList.add('on');ok=0}
+if(!ok)return;
+b.classList.add('ld');b.textContent='Sending';
+w3f({subject:'🏋️ New Lead — '+gym.name+' — '+offer.nm,name:n,email:e,gym_name:gym.name,city:gym.city,offer:offer.nm,headline:offer.hl,price:offer.pr,message:'New lead captured via LeadLock Pro for '+gym.name},
+function(){document.getElementById('lfA').innerHTML='<div class="ok"><div class="ok-ic">✓</div><h3>Lead Captured! 🎉</h3><p>'+n.split(' ')[0]+' added to your pipeline.</p></div>'},
+function(){b.classList.remove('ld');b.textContent='Claim This Offer 🚀';document.getElementById('ee').textContent='Error. Try again.';document.getElementById('ee').classList.add('on')})})}
+
+nav('form');
+</script>
+</body>
+</html>
